@@ -1,0 +1,13 @@
+scenario,algorithm,identical_on_rerun
+1,A: Fixed Priority,True
+1,B: Strongest RSSI + Hysteresis,True
+1,C: QoS Baseline (fixed margin),True
+1,D: ConnectWise,True
+1,"D0: History, no decay (ablation)",True
+1,D+P: ConnectWise + persistence 2,True
+2,A: Fixed Priority,True
+2,B: Strongest RSSI + Hysteresis,True
+2,C: QoS Baseline (fixed margin),True
+2,D: ConnectWise,True
+2,"D0: History, no decay (ablation)",True
+2,D+P: ConnectWise + persistence 2,True

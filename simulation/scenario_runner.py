@@ -77,3 +77,40 @@ def run_and_print(scenario_id: int, seed: int = 42, jitter: float = 0.0) -> None
     print(format_scenario(scenario))
     print()
     print(format_decisions(scenario, run_scenario(scenario)))
+
+
+# =====================================================================================
+# Batch 2 additions (Batch 1 functions above are unchanged)
+# =====================================================================================
+from algorithms.connectwise import ConnectWiseAlgorithm, ConnectWiseParams  # noqa: E402
+from algorithms.history import MeasurementHistory  # noqa: E402
+
+
+def demo_history(scenario: Scenario, age_s: float = 600.0, n_obs: int = 3, spacing_s: float = 60.0,
+                 cfg: QosConfig = QosConfig()) -> MeasurementHistory:
+    """DEMO ONLY: pretend each network was measured n_obs times, the newest age_s seconds ago, at its
+    current true quality (noise-free). The experiments use noisy seeds instead (see experiments/)."""
+    history = MeasurementHistory()
+    for n in scenario.networks:
+        q = compute_qos_score(n.throughput_mbps, n.packet_loss_pct, n.latency_ms, n.rssi_dbm, cfg)
+        for j in range(n_obs):
+            history.add(n.network_id, -(age_s + j * spacing_s), q, source="demo")
+    return history
+
+
+def build_all_algorithms(scenario: Scenario, params: Optional[ConnectWiseParams] = None):
+    """A, B, C (Batch 1) plus D (ConnectWise) with demo history; decisions are made at t = 0 s."""
+    return build_baselines() + [ConnectWiseAlgorithm(demo_history(scenario), params)]
+
+
+def run_scenario_all(scenario: Scenario, params: Optional[ConnectWiseParams] = None) -> List[Decision]:
+    """Run A, B, C and D on the same ClientView."""
+    view = scenario.client_view()
+    return [alg.decide(view) for alg in build_all_algorithms(scenario, params)]
+
+
+def run_and_print_all(scenario_id: int, seed: int = 42, jitter: float = 0.0) -> None:
+    scenario = load_scenario(scenario_id, seed, jitter)
+    print(format_scenario(scenario))
+    print("\n  (D uses demo history: 3 noise-free observations per network, newest 10 min old.)\n")
+    print(format_decisions(scenario, run_scenario_all(scenario)))
