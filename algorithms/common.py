@@ -51,12 +51,20 @@ class Network:
 
 @dataclass(frozen=True)
 class ScanEntry:
-    """One line of a Wi-Fi scan: identity, RSSI and availability only."""
+    """One Wi-Fi network discovered during a scan."""
 
     network_id: str
     name: str
     rssi_dbm: float
     available: bool = True
+
+    # Additional information reported by the access point.
+    bssid: Optional[str] = None
+    signal_percent: Optional[int] = None
+    band: Optional[str] = None
+    channel: Optional[int] = None
+    connected_stations: Optional[int] = None
+    channel_utilization_pct: Optional[float] = None
 
 
 @dataclass(frozen=True)
