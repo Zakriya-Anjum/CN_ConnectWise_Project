@@ -35,5 +35,27 @@ async function scan() {
   $("scan").disabled = false;
 }
 
+async function measure() {
+  $("measure").disabled = true;
+  let seconds = 0;
+  const tick = () => $("result").textContent = `Testing ping and speed, ${seconds++}s. Stay on this network.`;
+  tick();
+  const timer = setInterval(tick, 1000);
+  let message;
+  try {
+    const res = await fetch("/api/measure", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const m = await res.json();
+    if (m.error) throw new Error(m.error);
+    message = `Saved for ${m.network}: quality ${m.quality.toFixed(2)}, latency ${m.latency.toFixed(0)} ms, loss ${m.loss.toFixed(0)}%, down ${m.download.toFixed(1)} Mbps, up ${m.upload.toFixed(1)} Mbps`;
+    scan();
+  } catch (err) {
+    message = err.message;
+  }
+  clearInterval(timer);
+  $("result").textContent = message;
+  $("measure").disabled = false;
+}
+
+$("measure").onclick = measure;
 $("scan").onclick = scan;
 scan();

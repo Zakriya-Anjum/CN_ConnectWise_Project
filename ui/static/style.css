@@ -8,3 +8,4 @@ button:disabled { opacity: .5; }
 .row { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #ddd8cc; }
 .row.known b { color: var(--amber); }
 .row.active b { color: var(--teal); }
+#measure { margin-top: 16px; }
