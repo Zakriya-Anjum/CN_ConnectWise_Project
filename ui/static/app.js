@@ -59,6 +59,22 @@ function showDecision(d) {
   bar(box, "Improvement", best.gain, "other");
   bar(box, "Needed to switch", best.margin, "now");
   add(box, "p", `Confidence ${best.confidence.toFixed(2)} from ${best.num_observations} past measurement(s).`);
+  explain(box, d, best);
+}
+
+function explain(box, d, c) {
+  const p = d.params;
+  const more = add(box, "details", "");
+  add(more, "summary", "How was this decided?");
+  const steps = add(more, "ol", "");
+  [
+    `Current network was measured just now: quality ${d.current_quality.toFixed(3)}.`,
+    `${c.network_id} is not connected, so only its ${c.num_observations} stored measurement(s) are used. Older ones count less (time constant ${(p.tau_s / 60).toFixed(0)} min), giving an effective count of ${c.n_c.toFixed(2)}.`,
+    `Confidence in that history is ${c.confidence.toFixed(2)} (prior strength ${p.n0}).`,
+    `Its estimated quality is ${c.q_hat.toFixed(3)}, pulled towards the typical stored quality of ${p.q_prior.toFixed(3)} when confidence is low.`,
+    `Margin needed: base ${p.m0}, plus up to ${p.k} for low confidence, plus switching cost ${p.p_sw.toFixed(3)}. Total ${c.margin.toFixed(3)}.`,
+    `Improvement is ${c.gain.toFixed(3)}, which ${c.passes ? "reaches" : "does not reach"} the margin of ${c.margin.toFixed(3)}.`
+  ].forEach(text => add(steps, "li", text));
 }
 
 async function measure() {

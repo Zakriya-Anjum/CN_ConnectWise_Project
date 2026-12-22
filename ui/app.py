@@ -78,7 +78,9 @@ def run_measurement():
                              "switch": decision.switch_recommended,
                              "reason": decision.reason,
                              "current_quality": decision.values.get("q_current"),
-                             "candidates": decision.values.get("candidates", [])})
+                             "candidates": decision.values.get("candidates", []),
+                             "params": {key: decision.values.get(key)
+                                        for key in ("tau_s", "n0", "k", "m0", "p_sw", "q_prior")}})
 
 
 @app.post("/api/measure")
