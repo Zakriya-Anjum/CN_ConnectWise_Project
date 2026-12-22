@@ -2,6 +2,7 @@
 """Read nearby Wi-Fi networks and the current connection on Windows."""
 
 from __future__ import annotations
+from real_world.windows_native_scan import request_fresh_scan
 
 import re
 import subprocess
@@ -221,3 +222,24 @@ def get_wifi_snapshot() -> tuple[Optional[dict], list[ScanEntry]]:
     networks = parse_network_scan(scan_output, current)
 
     return current, networks
+
+
+def get_fresh_wifi_snapshot(
+    timeout_s: float = 30.0,
+) -> tuple[Optional[dict], list[ScanEntry], float]:
+    """Request a fresh native Wi-Fi scan and retrieve its results.
+
+    Returns:
+        current: Connected interface information.
+        networks: Nearby networks from the completed scan.
+        scan_duration_s: Time taken by the native scan.
+    """
+    scan_result = request_fresh_scan(timeout_s=timeout_s)
+
+    interface_output = run_netsh(["wlan", "show", "interfaces"])
+    scan_output = run_netsh(["wlan", "show", "networks", "mode=bssid"])
+
+    current = parse_connected_interface(interface_output)
+    networks = parse_network_scan(scan_output, current)
+
+    return current, networks, scan_result.duration_s
