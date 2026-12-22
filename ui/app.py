@@ -72,6 +72,7 @@ def run_measurement():
     if live is None:
         reason = (raw or {}).get("error") or "incomplete readings"
         return jsonify(error=f"Measurement failed, nothing saved: {reason}"), 502
+    request_scan()  # the speed test leaves Windows' cached list nearly empty
     after, networks = get_wifi_snapshot()
     if after is None or after["ssid"] != current["ssid"]:
         return jsonify(error="Network changed during the test, nothing saved."), 409
