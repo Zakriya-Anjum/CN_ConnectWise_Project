@@ -4,6 +4,7 @@ import time
 
 from flask import Flask, jsonify, request
 
+from algorithms.common import ClientView
 from algorithms.connectwise import ConnectWiseAlgorithm
 from algorithms.history import MeasurementHistory
 from real_world.connectwise_service import DATABASE_PATH, collect_live_measurement
@@ -58,16 +59,23 @@ def run_measurement():
     if live is None:
         reason = (raw or {}).get("error") or "incomplete readings"
         return jsonify(error=f"Measurement failed, nothing saved: {reason}"), 502
-    after, _ = get_wifi_snapshot()
+    after, networks = get_wifi_snapshot()
     if after is None or after["ssid"] != current["ssid"]:
         return jsonify(error="Network changed during the test, nothing saved."), 409
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     with MeasurementHistory(str(DATABASE_PATH)) as history:
         history.add(network_id=current["ssid"], timestamp_s=time.time(),
                     quality=quality, source="real_live")
+        view = ClientView(current_network_id=current["ssid"], scan=networks, live=live)
+        decision = ConnectWiseAlgorithm(history=history).decide(view, now_s=time.time())
     return jsonify(network=current["ssid"], quality=quality,
                    latency=live.latency_ms, loss=live.packet_loss_pct,
-                   download=live.throughput_mbps, upload=raw["upload_mbps"])
+                   download=live.throughput_mbps, upload=raw["upload_mbps"],
+                   decision={"selected": decision.selected_network,
+                             "switch": decision.switch_recommended,
+                             "reason": decision.reason,
+                             "current_quality": decision.values.get("q_current"),
+                             "candidates": decision.values.get("candidates", [])})
 
 
 @app.post("/api/measure")
