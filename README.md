@@ -175,6 +175,22 @@ Open http://127.0.0.1:5000 and keep the terminal open. Press Ctrl+C to stop.
 
 Scanning and measuring need Windows with Wi-Fi turned on. "Scan networks" lists what is nearby, "Measure this network" tests the connected network (about a minute) and shows the stay or switch decision. The comparison table and experiment graphs show saved simulation results, not your Wi-Fi.
 
+### Stay or switch decision
+
+![Stay or switch decision](docs/images/decision.png)
+
+### Measurement history
+
+![Measurement history](docs/images/history.png)
+
+### Algorithm comparison
+
+![Algorithm comparison](docs/images/comparison.png)
+
+### Experiment graphs
+
+![Experiment graphs](docs/images/experiments.png)
+
 ## Algorithms
 
 All selection algorithms receive the same `ClientView` abstraction.
