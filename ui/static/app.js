@@ -16,7 +16,7 @@ async function scan() {
     if (data.error) throw new Error(data.error);
     const now = data.current;
     $("current").textContent = now
-      ? `Connected to ${now.ssid} (${now.rssi_dbm ?? "?"} dBm)`
+      ? `Connected to ${now.ssid} (${now.rssi_dbm ?? "?"} dBm${now.rssi_estimated ? ", estimated" : ""})`
       : "Not connected to Wi-Fi";
     $("list").textContent = data.networks.length ? "" : "No networks found.";
     for (const n of data.networks) {
