@@ -43,6 +43,16 @@ def home():
     return app.send_static_file("index.html")
 
 
+@app.get("/api/history")
+def history_data():
+    series = {}
+    if DATABASE_PATH.exists():
+        with MeasurementHistory(str(DATABASE_PATH)) as history:
+            for o in history.observations():
+                series.setdefault(o.network_id, []).append({"time": o.timestamp_s, "quality": o.quality})
+    return jsonify(networks=series)
+
+
 @app.get("/api/status")
 def status():
     try:

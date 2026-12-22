@@ -92,6 +92,7 @@ async function measure() {
     message = `Saved for ${m.network}: quality ${m.quality.toFixed(2)}, latency ${m.latency.toFixed(0)} ms, loss ${m.loss.toFixed(0)}%, down ${m.download.toFixed(1)} Mbps, up ${m.upload.toFixed(1)} Mbps`;
     showDecision(m.decision);
     scan();
+    showHistory();
   } catch (err) {
     message = err.message;
   }
@@ -100,6 +101,42 @@ async function measure() {
   $("measure").disabled = false;
 }
 
+function svg(parent, tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+  parent.appendChild(el);
+  return el;
+}
+
+const when = t => new Date(t * 1000).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+async function showHistory() {
+  const box = $("history");
+  try {
+    const { networks } = await (await fetch("/api/history")).json();
+    box.textContent = "";
+    for (const [name, points] of Object.entries(networks)) {
+      const last = points[points.length - 1];
+      add(box, "p", `${name}: ${points.length} measurement(s), latest ${last.quality.toFixed(2)} on ${when(last.time)}`);
+      const chart = svg(box, "svg", { viewBox: "0 0 600 90", class: "chart" });
+      for (const q of [0, 0.5, 1]) {
+        const y = 80 - q * 70;
+        svg(chart, "line", { x1: 30, x2: 590, y1: y, y2: y });
+        svg(chart, "text", { x: 0, y: y + 4 }).textContent = q.toFixed(1);
+      }
+      const span = last.time - points[0].time || 1;
+      const xy = points.map(p => [40 + (p.time - points[0].time) / span * 540, 80 - p.quality * 70]);
+      svg(chart, "polyline", { points: xy.join(" ") });
+      xy.forEach(([cx, cy], i) => svg(svg(chart, "circle", { cx, cy, r: 4 }), "title", {}).textContent =
+        `${points[i].quality.toFixed(3)} on ${when(points[i].time)}`);
+    }
+    if (!box.children.length) box.textContent = "No measurements yet.";
+  } catch (err) {
+    box.textContent = "History not available.";
+  }
+}
+
 $("measure").onclick = measure;
 $("scan").onclick = () => scan(true);
 scan();
+showHistory();

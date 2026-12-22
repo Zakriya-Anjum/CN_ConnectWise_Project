@@ -16,3 +16,8 @@ button:disabled { opacity: .5; }
 details { margin: 16px 0; }
 summary { cursor: pointer; color: var(--teal); font-weight: 600; }
 li { margin: 8px 0; }
+.chart { width: 100%; }
+.chart line { stroke: #ddd8cc; }
+.chart text { font-size: 11px; fill: var(--ink); }
+.chart polyline { fill: none; stroke: var(--teal); stroke-width: 2; }
+.chart circle { fill: var(--teal); }
