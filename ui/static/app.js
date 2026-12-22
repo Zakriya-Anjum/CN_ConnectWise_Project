@@ -8,10 +8,10 @@ function add(parent, tag, text, cls) {
   return el;
 }
 
-async function scan() {
+async function scan(rescan) {
   $("scan").disabled = true;
   try {
-    const res = await fetch("/api/status");
+    const res = await fetch(rescan === true ? "/api/status?rescan=1" : "/api/status");
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     const now = data.current;
@@ -85,5 +85,5 @@ async function measure() {
 }
 
 $("measure").onclick = measure;
-$("scan").onclick = scan;
+$("scan").onclick = () => scan(true);
 scan();

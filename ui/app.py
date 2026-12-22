@@ -9,6 +9,7 @@ from algorithms.connectwise import ConnectWiseAlgorithm
 from algorithms.history import MeasurementHistory
 from real_world.connectwise_service import DATABASE_PATH, collect_live_measurement
 from real_world.windows_wifi import get_wifi_snapshot
+from ui.rescan import request_scan
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 measuring = threading.Lock()
@@ -45,6 +46,8 @@ def home():
 @app.get("/api/status")
 def status():
     try:
+        if request.args.get("rescan"):
+            request_scan()
         current, networks = get_wifi_snapshot()
         return jsonify(current=current, networks=describe_networks(networks))
     except Exception as error:
