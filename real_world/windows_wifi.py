@@ -44,11 +44,19 @@ def parse_connected_interface(output: str) -> Optional[dict]:
     rssi_match = re.search(r"-?\d+", fields.get("rssi", ""))
     signal_match = re.search(r"\d+", fields.get("signal", ""))
 
+    rssi = float(rssi_match.group()) if rssi_match else None
+    signal = int(signal_match.group()) if signal_match else None
+    # Windows 10 netsh has no Rssi line, so estimate it from Signal %
+    estimated = rssi is None and signal is not None
+    if estimated:
+        rssi = signal_percent_to_dbm(signal)
+
     return {
         "ssid": ssid,
         "bssid": fields.get("ap bssid"),
-        "rssi_dbm": float(rssi_match.group()) if rssi_match else None,
-        "signal_percent": int(signal_match.group()) if signal_match else None,
+        "rssi_dbm": rssi,
+        "rssi_estimated": estimated,
+        "signal_percent": signal,
         "band": fields.get("band"),
         "channel": fields.get("channel"),
     }

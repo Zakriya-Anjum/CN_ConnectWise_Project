@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConnectWise experiments</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Experiments</h1><a href="/">Back to overview</a></header>
+<main>
+<p>Saved simulation results (mean over runs), not your Wi-Fi. ConnectWise is shown in teal.</p>
+<select id="experiment" aria-label="Experiment"></select>
+<select id="metric" aria-label="Metric">
+<option value="poor_time_pct_mean">Time on poor network (%), lower is better</option>
+<option value="unnecessary_switches_mean">Unnecessary switches, lower is better</option>
+<option value="num_switches_mean">Total switches</option>
+<option value="decision_accuracy_pct_mean">Decision accuracy (%), higher is better</option>
+</select>
+<div id="graphs">Loading…</div>
+</main>
+<script src="experiments.js"></script>
+</body>
+</html>
