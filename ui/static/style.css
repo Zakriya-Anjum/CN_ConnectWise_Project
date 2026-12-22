@@ -26,3 +26,6 @@ select { font: inherit; padding: 8px; margin: 0 8px 12px 0; max-width: 100%; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd8cc; }
 tr.ours { color: var(--teal); font-weight: 600; }
+a { color: var(--teal); font-weight: 600; }
+#graphs h2 { font-size: 16px; margin: 24px 0 8px; }
+.meter.rest i { background: #8a877e; }
