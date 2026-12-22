@@ -136,6 +136,43 @@ async function showHistory() {
   }
 }
 
+async function showComparison() {
+  try {
+    const { experiments } = await (await fetch("/api/results")).json();
+    if (!experiments.length) throw new Error();
+    const pick = $("experiment"), cond = $("condition");
+    experiments.forEach((e, i) => add(pick, "option", e.name).value = i);
+    const columns = [
+      ["poor_time_pct_mean", "Time on poor network (%)"], ["unnecessary_switches_mean", "Unnecessary switches"],
+      ["num_switches_mean", "Total switches"], ["decision_accuracy_pct_mean", "Decision accuracy (%)"], ["n_runs", "Runs"]];
+    const draw = () => {
+      const box = $("comparison");
+      box.textContent = "";
+      const table = add(box, "table", "");
+      const head = add(table, "tr", "");
+      add(head, "th", "Algorithm");
+      columns.forEach(([, label]) => add(head, "th", label));
+      for (const row of experiments[pick.value].conditions[cond.value]) {
+        const tr = add(table, "tr", "", row.algorithm.startsWith("D: ConnectWise") ? "ours" : "");
+        add(tr, "td", row.algorithm);
+        columns.forEach(([key]) => add(tr, "td",
+          row[key] == null ? "not available" : key === "n_runs" ? row[key] : Number(row[key]).toFixed(2)));
+      }
+    };
+    const fill = () => {
+      cond.textContent = "";
+      Object.keys(experiments[pick.value].conditions).forEach(name => add(cond, "option", name));
+      draw();
+    };
+    pick.onchange = fill;
+    cond.onchange = draw;
+    fill();
+  } catch (err) {
+    $("comparison").textContent = "Results not available.";
+  }
+}
+
+showComparison();
 $("measure").onclick = measure;
 $("scan").onclick = () => scan(true);
 scan();

@@ -1,4 +1,5 @@
 """Local web UI for ConnectWise. Run: python -m ui.app"""
+import csv
 import threading
 import time
 
@@ -13,6 +14,9 @@ from ui.rescan import request_scan
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 measuring = threading.Lock()
+RESULTS_DIR = DATABASE_PATH.parent / "results"
+METRICS = ("poor_time_pct_mean", "unnecessary_switches_mean", "num_switches_mean",
+           "decision_accuracy_pct_mean", "n_runs")
 
 
 def describe_networks(networks):
@@ -51,6 +55,25 @@ def history_data():
             for o in history.observations():
                 series.setdefault(o.network_id, []).append({"time": o.timestamp_s, "quality": o.quality})
     return jsonify(networks=series)
+
+
+@app.get("/api/results")
+def results():
+    """Saved simulation summaries, unchanged. Columns before 'algorithm' name the condition."""
+    experiments = []
+    files = RESULTS_DIR.glob("exp*_summary.csv")
+    for path in sorted(files, key=lambda p: int(p.name[3:].split("_")[0])):
+        conditions = {}
+        with path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            keys = reader.fieldnames[:reader.fieldnames.index("algorithm")]
+            for row in reader:
+                label = ", ".join(f"{key}: {row[key]}" for key in keys)
+                conditions.setdefault(label, []).append(
+                    {"algorithm": row["algorithm"], **{m: row.get(m) or None for m in METRICS}})
+        experiments.append({"name": path.stem.replace("_summary", "").replace("_", " "),
+                            "conditions": conditions})
+    return jsonify(experiments=experiments)
 
 
 @app.get("/api/status")
