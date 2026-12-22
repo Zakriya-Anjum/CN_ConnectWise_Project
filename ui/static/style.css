@@ -1,0 +1,10 @@
+:root { --teal: #0F5C55; --amber: #D98E04; --bg: #F6F4EF; --ink: #1F2421; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px "Space Grotesk", "Segoe UI", sans-serif; }
+header, main { max-width: 880px; margin: auto; padding: 16px 24px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+button { background: var(--teal); color: white; border: 0; border-radius: 4px; padding: 12px 20px; font: inherit; cursor: pointer; }
+button:disabled { opacity: .5; }
+#current { border-left: 8px solid var(--teal); background: white; padding: 24px; }
+.row { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #ddd8cc; }
+.row.known b { color: var(--amber); }
+.row.active b { color: var(--teal); }
