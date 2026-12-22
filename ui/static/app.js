@@ -1,8 +1,11 @@
 const $ = id => document.getElementById(id);
 
+// Windows 10 netsh garbles the curly apostrophe in names like "Ali’s iPhone". Display only; stored IDs stay as they are.
+const clean = text => String(text).replace(/\uFFFD\?T/g, "\u2019");
+
 function add(parent, tag, text, cls) {
   const el = document.createElement(tag);
-  el.textContent = text;
+  el.textContent = clean(text);
   if (cls) el.className = cls;
   parent.appendChild(el);
   return el;
@@ -16,7 +19,7 @@ async function scan(rescan) {
     if (data.error) throw new Error(data.error);
     const now = data.current;
     $("current").textContent = now
-      ? `Connected to ${now.ssid} (${now.rssi_dbm ?? "?"} dBm${now.rssi_estimated ? ", estimated" : ""})`
+      ? `Connected to ${clean(now.ssid)} (${now.rssi_dbm == null ? "?" : now.rssi_dbm.toFixed(0)} dBm${now.rssi_estimated ? ", estimated" : ""})`
       : "Not connected to Wi-Fi";
     $("list").textContent = data.networks.length ? "" : "No networks found.";
     for (const n of data.networks) {

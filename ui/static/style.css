@@ -29,3 +29,13 @@ tr.ours { color: var(--teal); font-weight: 600; }
 a { color: var(--teal); font-weight: 600; }
 #graphs h2 { font-size: 16px; margin: 24px 0 8px; }
 .meter.rest i { background: #8a877e; }
+@media (max-width: 600px) {
+  header, main { padding: 12px; }
+  h1 { font-size: 24px; }
+  .row { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .row span:last-child { grid-column: 1 / -1; }
+  .meter { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .meter span:first-child { grid-column: 1 / -1; }
+  .row b, .meter span { overflow-wrap: anywhere; }
+  th, td { padding: 6px; font-size: 13px; }
+}
